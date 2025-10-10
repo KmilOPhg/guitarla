@@ -8,8 +8,19 @@ import Swal from 'sweetalert2';
 //Los componentes siempre van en mayusculas
 export default function App() {
 
+  //Creamos el useState para guardar los datos de la db en el state data
   const [data, setData] = useState(db);
+  
+  //Creamos el useState para guardar el carrito en el state cart
   const [cart, setCart] = useState([]);
+
+  //Creamos el useEffect para guardar el carrito en el localStorage
+  useEffect(() => {
+    //Guardamos el carrito en el localStorage
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }, [cart]) //Lo que esta en los corchetes es el state que cambia
+  // Cada que este state cambie ejecuta el effect
+
   const MIN_QUANTITY = 1;
   const MAX_QUANTITY = 20;
 
