@@ -8,11 +8,29 @@ import Swal from 'sweetalert2';
 //Los componentes siempre van en mayusculas
 export default function App() {
 
+  //Mirar si localStorage tiene algo para recuperarlo si no, entonces esta vacio
+  const initialCart = () => {
+    //Obtenemos el localStorage del carrito
+    const localStorageCart = localStorage.getItem('cart')
+    
+    /**
+     * Si hay algo en el localStorage entonces seteas al state ese localStorage
+     * Si no hay nada en el localStorage entonces seteas al state un array vacio
+     * Convertimos el localStorage en un arreglo con JSON.parse porque 
+     * localStorage solo guarda strings y necesitamos un arreglo
+     */
+    return localStorageCart ? JSON.parse(localStorageCart) : [];
+  }
+
   //Creamos el useState para guardar los datos de la db en el state data
   const [data, setData] = useState(db);
-  
+
   //Creamos el useState para guardar el carrito en el state cart
-  const [cart, setCart] = useState([]);
+  /**
+   * Cart seria el arreglo que guarda los items del carrito
+   * setCart seria la funcion que actualiza el estado del carrito
+   */
+  const [cart, setCart] = useState(initialCart);
 
   //Creamos el useEffect para guardar el carrito en el localStorage
   useEffect(() => {
