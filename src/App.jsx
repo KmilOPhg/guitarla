@@ -3,12 +3,25 @@ import { useEffect } from 'react'; //Importamos el hook useEffect de React
 import Header from "./components/Header"; //Importamos el componente de header
 import Guitar from "./components/Guitar"; //Importamos el componente de guitarra
 import { db } from "./data/db";
+import Swal from 'sweetalert2';
 
 //Los componentes siempre van en mayusculas
 export default function App() {
 
   const [data, setData] = useState(db);
   const [cart, setCart] = useState([]);
+  const MIN_QUANTITY = 1;
+  const MAX_QUANTITY = 20;
+
+  //Creamos la funcion limite para limitar la cantidad de un item en el carrito
+  function limite(quantity) {
+    /**
+     * Como funciona:
+     * 1. Primero hace lo que esta dentro 
+     * 2. Campara el max con el min y valida
+     */
+    return Math.max(Math.min(quantity, MAX_QUANTITY), MIN_QUANTITY);
+  }
 
   /**
    * @param {*} item 
@@ -30,7 +43,19 @@ export default function App() {
        */
       const updatedCart = [...cart];
 
-      updatedCart[itemExist].quantity++;
+      // Usamos limite() para asegurar que nunca se pase del máximo
+      updatedCart[itemExist].quantity = limite(updatedCart[itemExist].quantity + 1);
+
+      if(cart[itemExist]?.quantity >= MAX_QUANTITY) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Límite alcanzado',
+          text: `No puedes añadir más de ${MAX_QUANTITY} unidades.`,
+          showConfirmButton: true
+        });
+        return;
+      }
+      
       setCart(updatedCart);
     } else {
       item.quantity = 1; //Podemos añadir una propiedad quantity para saber la cantidad de veces que se ha añadido
@@ -38,10 +63,54 @@ export default function App() {
     }
   }
 
+  //Creamos la funcion removeFromCart para eliminar un item del carrito
+  function removeFromCart (id) {
+    //Filtramos el carrito para eliminar el item con el id que le pasamos
+    //prevCart es el estado anterior del carrito
+    setCart(prevCart => prevCart.filter(guitar => guitar.id !== id));
+  }
+
+  //Creamos la funcion clearCart para eliminar todos los items del carrito
+  function clearCart () {
+    setCart([]);
+  }
+
+  //Creamos la funcion para disminuir la cantidad de un item del carrito
+  function decreaseQuantity (id) {
+    //Filtramos el carrito para disminuir la cantidad del item con el id que le pasamos
+    setCart(prevCart => prevCart.map(item => {
+      if(item.id === id) {
+        return {
+          ...item, 
+          quantity: limite(item.quantity - 1)
+        }
+      }
+      return item;
+    }))
+  }
+
+  //Creamos la funcion para aumentar la cantidad de un item del carrito
+  function increaseQuantity (id) {
+    //Filtramos el carrito para aumentar la cantidad del item con el id que le pasamos
+    setCart(prevCart => prevCart.map(item => {
+      if(item.id === id) {
+        return {
+          ...item, 
+          quantity: limite(item.quantity + 1)
+        }
+      }
+      return item;
+    }))
+  }
+
   return (
     <>
       <Header 
         cart={cart} //Le pasamos el carrito al header
+        removeFromCart={removeFromCart} //Le pasamos la funcion removeFromCart al header
+        clearCart={clearCart} //Le pasamos la funcion clearCart al header
+        decreaseQuantity={decreaseQuantity} //Le pasamos la funcion decreaseQuantity al header
+        increaseQuantity={increaseQuantity} //Le pasamos la funcion increaseQuantity al header
       />
 
       <main className="container-xl mt-5">
